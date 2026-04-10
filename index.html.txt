@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlgoTrade.fi — Algorithmic Trading · TON Blockchain</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g:     #00FF88;
+  --g2:    #00FFCC;
+  --glo:   rgba(0,255,136,0.07);
+  --glom:  rgba(0,255,136,0.14);
+  --bg:    #080808;
+  --bg2:   #0D0D0D;
+  --bg3:   #121212;
+  --bg4:   #161616;
+  --line:  rgba(255,255,255,0.06);
+  --line2: rgba(0,255,136,0.18);
+  --tx:    #DEDEDE;
+  --mu:    #5A5A5A;
+  --dm:    #222;
+  --yw:    #FFD060;
+  --rd:    #FF5566;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.65;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-thumb{background:var(--dm)}
+/* hide lang elements */
+[data-lang]{display:none}
+.lang-en [data-lang="en"]{display:block}
+.lang-ru [data-lang="ru"]{display:block}
+.lang-en [data-lang-inline="en"]{display:inline}
+.lang-ru [data-lang-inline="ru"]{display:inline}
+[data-lang-inline]{display:none}
+
+/* NAV */
+nav{position:fixed;top:0;inset-x:0;z-index:200;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 52px;background:rgba(8,8,8,0.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.n-logo{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;letter-spacing:2px;color:var(--g);text-decoration:none}
+.n-links{display:flex;align-items:center;gap:28px;list-style:none}
+.n-links a{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--mu);text-decoration:none;transition:color .15s}
+.n-links a:hover{color:var(--tx)}
+.n-right{display:flex;align-items:center;gap:12px}
+.lang-toggle{display:flex;background:var(--bg3);border:1px solid var(--line);overflow:hidden}
+.lang-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;padding:6px 12px;border:none;background:transparent;color:var(--mu);cursor:pointer;transition:all .15s}
+.lang-btn.active{background:var(--g);color:#000;font-weight:600}
+.n-cta{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:2px;background:var(--g);color:#000;padding:8px 18px;text-decoration:none;transition:opacity .15s}
+.n-cta:hover{opacity:.85}
+
+/* HERO */
+section{position:relative;z-index:1}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:130px 52px 88px;overflow:hidden}
+.hero-glow{position:absolute;top:20%;right:-10%;width:600px;height:600px;background:radial-gradient(circle,rgba(0,255,136,0.05) 0%,transparent 70%);pointer-events:none}
+.h-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--mu);margin-bottom:28px;opacity:0;animation:up .5s .1s forwards}
+.hero h1{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:clamp(40px,5.5vw,76px);line-height:.97;letter-spacing:-1px;max-width:820px;margin-bottom:36px;opacity:0;animation:up .6s .25s forwards}
+.hero h1 .a{color:var(--g)}
+.h-desc{font-size:15px;color:var(--mu);line-height:1.8;max-width:540px;margin-bottom:52px;opacity:0;animation:up .6s .4s forwards}
+.h-desc b{color:var(--tx);font-weight:500}
+.h-btns{display:flex;gap:10px;flex-wrap:wrap;opacity:0;animation:up .6s .55s forwards}
+.h-live{margin-top:52px;display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--mu);opacity:0;animation:up .6s .7s forwards}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--g);animation:pulse 2s infinite}
+
+/* BUTTONS */
+.btn{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:13px 24px;transition:all .15s;border:none;cursor:pointer}
+.btn-p{background:var(--g);color:#000}.btn-p:hover{opacity:.88}
+.btn-s{background:transparent;color:var(--tx);border:1px solid var(--line2)}.btn-s:hover{border-color:var(--g);color:var(--g)}
+.btn-m{background:transparent;color:var(--mu);border:1px solid var(--line)}.btn-m:hover{color:var(--tx);border-color:rgba(255,255,255,.15)}
+
+/* STAT ROW */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.st{padding:26px 28px;border-right:1px solid var(--line)}.st:last-child{border-right:none}
+.st-v{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;color:var(--g);line-height:1;margin-bottom:5px}
+.st-k{font-size:11px;color:var(--mu);letter-spacing:.5px}
+
+/* LABELS */
+.lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;letter-spacing:4px;color:var(--mu);text-transform:uppercase;margin-bottom:16px;display:block}
+.lbl-g{color:var(--g)}
+
+/* SECTION */
+.w{padding:88px 52px}
+.w2{padding:72px 52px}
+h2{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:clamp(26px,3vw,40px);line-height:1.05;letter-spacing:-.5px}
+h2 .a{color:var(--g)}
+.sub{font-size:14px;color:var(--mu);line-height:1.75;max-width:540px;margin-top:14px}
+.sub b{color:var(--tx);font-weight:500}
+
+/* TWO COL */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}
+
+/* VELES */
+.v-sec{background:var(--bg2)}
+.v-feat{display:flex;gap:18px;padding:20px 0;border-bottom:1px solid var(--line)}
+.v-feat:first-of-type{border-top:1px solid var(--line);margin-top:32px}
+.v-fn{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--g);letter-spacing:2px;width:24px;flex-shrink:0;padding-top:2px}
+.v-ft{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:4px}
+.v-fd{font-size:12px;color:var(--mu);line-height:1.6}
+
+/* TERMINAL */
+.term{background:#050505;border:1px solid var(--line2);font-family:'IBM Plex Mono',monospace}
+.term-top{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.tdots{display:flex;gap:5px}.tdot{width:8px;height:8px;border-radius:50%}
+.tt{font-size:9px;letter-spacing:2px;color:var(--mu)}
+.term-body{padding:18px 20px}
+.tl{font-size:11.5px;line-height:2}
+.tc{color:var(--mu)}.tg{color:var(--g)}.tw{color:var(--tx)}.ty{color:var(--yw)}.tr{color:var(--rd)}
+.cur{animation:blink 1s step-end infinite}
+
+/* SECURITY BADGES */
+.sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);margin-top:48px}
+.sec-card{background:var(--bg2);padding:32px 28px}
+.sec-num{font-family:'IBM Plex Mono',monospace;font-size:32px;font-weight:600;color:var(--g);opacity:.15;margin-bottom:12px;line-height:1}
+.sec-title{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:8px}
+.sec-desc{font-size:12px;color:var(--mu);line-height:1.65}
+.sec-tag{display:inline-block;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--g);background:var(--glo);padding:3px 8px}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:0;margin-top:44px}
+.step{display:grid;grid-template-columns:52px 1fr;gap:20px;padding:24px 0;border-bottom:1px solid var(--line)}
+.step:first-child{border-top:1px solid var(--line)}
+.s-n{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--g);line-height:1}
+.s-t{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:5px}
+.s-d{font-size:12px;color:var(--mu);line-height:1.65}
+.s-badge{display:inline-block;margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--g);background:var(--glo);padding:3px 8px}
+
+/* NOTE */
+.note{padding:14px 18px;border-left:2px solid var(--g);background:var(--glo);font-size:12px;color:var(--mu);line-height:1.7;margin-top:28px}
+.note b{color:var(--tx);font-weight:500}
+
+/* STRATEGIES */
+.strats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin-top:44px}
+.sc{background:var(--bg2);padding:36px}
+.sc-name{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--g);margin-bottom:4px}
+.sc-sub{font-size:12px;color:var(--mu);margin-bottom:20px}
+.sc-rows{display:flex;flex-direction:column}
+.sc-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--tx);line-height:1.55}
+.sc-row:last-child{border-bottom:none}
+.sc-row::before{content:'—';color:var(--g);flex-shrink:0}
+.sc-roi{margin-top:20px;padding:10px 14px;background:var(--glo);border:1px solid var(--line2);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--g)}
+
+/* EXCHANGE LOGOS */
+.ex-sec{background:var(--bg3)}
+.ex-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);margin-top:36px}
+.ex-card{background:var(--bg2);padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;transition:background .15s}
+.ex-card:hover{background:var(--bg4)}
+.ex-card.soon{opacity:.4;pointer-events:none}
+.ex-icon{height:28px;display:flex;align-items:center;justify-content:center}
+.ex-name{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mu)}
+.ex-badge{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--g);border:1px solid var(--line2);padding:2px 6px}
+.ex-badge.soon-b{color:var(--mu);border-color:var(--line)}
+
+/* PARTNERS */
+.pt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);margin-top:36px}
+.pt-card{background:var(--bg2);padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;transition:background .15s}
+.pt-card:hover{background:var(--bg4)}
+.pt-icon{height:36px;display:flex;align-items:center;justify-content:center}
+.pt-name{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mu);text-align:center}
+.pt-role{font-size:11px;color:var(--mu);text-align:center;line-height:1.5;margin-top:2px}
+
+/* PRICING */
+.pr-sec{background:var(--bg2)}
+.pr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-top:44px}
+.pr-card{background:var(--bg2);padding:32px}
+.pr-card.feat{background:var(--bg3);border-top:2px solid var(--g)}
+.pr-badge{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--g);margin-bottom:16px;display:block}
+.pr-name{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--tx);margin-bottom:4px}
+.pr-for{font-size:11px;color:var(--mu);margin-bottom:20px}
+.pr-amt{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;color:var(--g);line-height:1;margin-bottom:4px}
+.pr-per{font-size:11px;color:var(--mu);margin-bottom:24px}
+.pr-div{height:1px;background:var(--line);margin-bottom:20px}
+.pr-list{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:24px}
+.pr-list li{font-size:12px;color:var(--mu);padding-left:14px;position:relative;line-height:1.5}
+.pr-list li::before{content:'+';position:absolute;left:0;color:var(--g);font-weight:600}
+.pr-list li.off{color:var(--dm)}.pr-list li.off::before{content:'—';color:var(--dm)}
+
+/* TOKEN */
+.tok-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.p-tbl{border:1px solid var(--line)}
+.p-row{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
+.p-row:last-child{border-bottom:none}
+.p-k{font-size:10px;letter-spacing:1px;color:var(--mu);text-transform:uppercase}
+.p-v{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;color:var(--tx)}
+.p-v.g{color:var(--g)}.p-v.y{color:var(--yw)}
+.u-now{border:1px solid var(--line2);padding:18px;margin-bottom:10px}
+.u-lbl{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--g);margin-bottom:12px;display:block}
+.u-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.u-list li{font-size:12px;color:var(--tx);padding-left:14px;position:relative}
+.u-list li::before{content:'+';position:absolute;left:0;color:var(--g);font-weight:600}
+.dist-lbl{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mu);margin:24px 0 14px;display:block}
+.dr{margin-bottom:10px}
+.dr-h{display:flex;justify-content:space-between;margin-bottom:4px}
+.dr-n{font-size:11px;color:var(--mu)}.dr-p{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--g)}
+.d-bar{height:2px;background:var(--dm)}
+.d-fill{height:100%;background:var(--g);width:0;transition:width 1.1s cubic-bezier(.25,1,.5,1)}
+
+/* DEX */
+.dex-sec{background:var(--bg2)}
+.dex-two{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.dex-box{border:1px solid var(--line2);padding:28px}
+.dex-title{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--tx);margin-bottom:8px}
+.dex-sub{font-size:12px;color:var(--mu);line-height:1.6;margin-bottom:20px}
+.d-params{display:flex;flex-direction:column}
+.d-p{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.d-p:last-child{border-bottom:none}
+.d-pk{color:var(--mu)}.d-pv{font-family:'IBM Plex Mono',monospace;color:var(--tx)}
+.d-pv.g{color:var(--g)}
+.blum-rows{display:flex;flex-direction:column;margin-top:28px}
+.blum-row{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.blum-row:first-child{border-top:1px solid var(--line)}
+.b-n{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--g);width:20px;flex-shrink:0;padding-top:2px}
+.b-t{font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px}
+.b-d{font-size:12px;color:var(--mu);line-height:1.6}
+
+/* FAQ */
+.faq-list{margin-top:44px;display:flex;flex-direction:column}
+.faq-item{border-bottom:1px solid var(--line);cursor:pointer}
+.faq-item:first-child{border-top:1px solid var(--line)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:13px;font-weight:500;color:var(--tx);transition:color .15s;gap:16px}
+.faq-item:hover .faq-q{color:var(--g)}
+.faq-i{font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--mu);line-height:1;transition:transform .25s;flex-shrink:0}
+.faq-item.open .faq-i{transform:rotate(45deg);color:var(--g)}
+.faq-a{max-height:0;overflow:hidden;font-size:12px;color:var(--mu);line-height:1.75;transition:max-height .3s ease,padding .3s;padding:0}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:18px}
+
+/* TEAM */
+.team-card{display:grid;grid-template-columns:88px 1fr;gap:40px;padding:36px;border:1px solid var(--line);margin-top:44px;background:var(--bg2);align-items:start}
+.t-badge{width:88px;height:88px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--g);flex-shrink:0}
+.t-name{font-size:15px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.t-role{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--g);margin-bottom:12px}
+.t-bio{font-size:12px;color:var(--mu);line-height:1.7;margin-bottom:14px}
+.t-tags{display:flex;flex-wrap:wrap;gap:6px}
+.t-tag{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--mu);border:1px solid var(--line);padding:3px 8px}
+
+/* CTA */
+.cta-sec{padding:120px 52px;text-align:center;border-top:1px solid var(--line);background:radial-gradient(ellipse 60% 40% at 50% 50%,rgba(0,255,136,0.04),transparent)}
+.cta-big{font-family:'IBM Plex Mono',monospace;font-size:clamp(36px,6vw,80px);font-weight:600;line-height:.95;color:var(--g);letter-spacing:-1px;margin-bottom:18px}
+.cta-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--mu);margin-bottom:44px}
+.cta-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--line);padding:28px 52px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.f-logo{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:3px;color:var(--g)}
+.f-links{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.f-links a{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--mu);text-decoration:none;transition:color .15s}
+.f-links a:hover{color:var(--tx)}
+.f-wp{color:var(--g) !important;border:1px solid var(--line2);padding:3px 10px}
+.f-copy{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--dm)}
+.disc{padding:12px 52px;border-top:1px solid var(--line);font-size:10px;line-height:1.8;color:var(--dm)}
+
+/* REVEAL */
+.r{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
+.r.in{opacity:1;transform:none}
+.r2{opacity:0;transform:translateY(18px);transition:opacity .65s .15s ease,transform .65s .15s ease}
+.r2.in{opacity:1;transform:none}
+
+/* ANIMS */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:.3;transform:scale(.7)}}
+@keyframes blink{50%{opacity:0}}
+
+/* MOBILE */
+@media(max-width:900px){
+  nav{padding:0 20px}.n-links{display:none}
+  .hero{padding:110px 20px 64px}
+  .w,.w2{padding:64px 20px}
+  .two,.tok-grid,.dex-two{grid-template-columns:1fr;gap:40px}
+  .strats,.pr-grid,.sec-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .ex-grid{grid-template-columns:repeat(3,1fr)}
+  .pt-grid{grid-template-columns:repeat(2,1fr)}
+  .team-card{grid-template-columns:1fr;gap:20px}
+  .cta-sec{padding:80px 20px}
+  .cta-btns{flex-direction:column;align-items:center}
+  footer,.disc{padding:20px}
+}
+</style>
+</head>
+<body class="lang-en">
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="n-logo">ALGOTRADE.FI</a>
+  <ul class="n-links">
+    <li><a href="#veles"><span data-lang-inline="en">Tech</span><span data-lang-inline="ru">Технологии</span></a></li>
+    <li><a href="#security"><span data-lang-inline="en">Security</span><span data-lang-inline="ru">Безопасность</span></a></li>
+    <li><a href="#start"><span data-lang-inline="en">Start</span><span data-lang-inline="ru">Старт</span></a></li>
+    <li><a href="#pricing"><span data-lang-inline="en">Pricing</span><span data-lang-inline="ru">Тарифы</span></a></li>
+    <li><a href="#token">Token</a></li>
+    <li><a href="#dex">DEX</a></li>
+  </ul>
+  <div class="n-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+    <a href="https://t.me/AlgoTradeBot" target="_blank" class="n-cta">
+      <span data-lang-inline="en">Contact</span>
+      <span data-lang-inline="ru">Написать</span>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="h-tag">ALGOTRADE.FI · TON BLOCKCHAIN · VELES FINANCE · 2026</div>
+
+  <h1 data-lang="en">Algorithmic trading bots.<br>Running <span class="a">without your involvement.</span></h1>
+  <h1 data-lang="ru">Торговые боты.<br>Работают <span class="a">без вашего участия.</span></h1>
+
+  <p class="h-desc" data-lang="en">AlgoTrade.fi deploys <b>ready-made algorithmic solutions</b> on Veles Finance. We configure, backtest and launch a bot on your exchange. <b>Systematic. Secure. No custody of your funds.</b> Register via our link — get $5 in trading commission.</p>
+  <p class="h-desc" data-lang="ru">AlgoTrade.fi внедряет <b>готовые алгоритмические решения</b> на базе Veles Finance. Мы настраиваем, тестируем и запускаем бота на вашей бирже. <b>Системно. Безопасно. Без управления вашими средствами.</b> Регистрация по нашей ссылке — $5 на торговую комиссию.</p>
+
+  <div class="h-btns">
+    <a href="https://t.me/AlgoTradeBot" target="_blank" class="btn btn-p">
+      <span data-lang-inline="en">Write on Telegram</span>
+      <span data-lang-inline="ru">Написать в Telegram</span>
+    </a>
+    <a href="https://veles.finance" target="_blank" class="btn btn-s">Veles Finance</a>
+    <a href="#start" class="btn btn-m">
+      <span data-lang-inline="en">How it works</span>
+      <span data-lang-inline="ru">Как работает</span>
+    </a>
+  </div>
+  <div class="h-live">
+    <div class="dot"></div>
+    <span data-lang-inline="en">BOTS ARE RUNNING IN REAL TIME</span>
+    <span data-lang-inline="ru">БОТЫ РАБОТАЮТ В РЕАЛЬНОМ ВРЕМЕНИ</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="st"><div class="st-v">9+</div><div class="st-k" data-lang="en">Exchanges via API</div><div class="st-k" data-lang="ru">Бирж через API</div></div>
+  <div class="st"><div class="st-v">20–100%</div><div class="st-k" data-lang="en">ROI/year backtested</div><div class="st-k" data-lang="ru">ROI в год по бэктесту</div></div>
+  <div class="st"><div class="st-v">100%</div><div class="st-k" data-lang="en">Spot — no liquidation</div><div class="st-k" data-lang="ru">Спот — без ликвидации</div></div>
+  <div class="st"><div class="st-v">$5</div><div class="st-k" data-lang="en">Bonus on Veles sign-up</div><div class="st-k" data-lang="ru">Бонус при регистрации</div></div>
+  <div class="st"><div class="st-v">$0</div><div class="st-k" data-lang="en">Commission if no profit</div><div class="st-k" data-lang="ru">Комиссия без прибыли</div></div>
+</div>
+
+<!-- VELES -->
+<section class="v-sec w" id="veles">
+  <div class="two r">
+    <div>
+      <span class="lbl lbl-g" data-lang="en">Technology foundation</span>
+      <span class="lbl lbl-g" data-lang="ru">Технологическая основа</span>
+      <h2 data-lang="en">We operate through<br><span class="a">Veles Finance</span></h2>
+      <h2 data-lang="ru">Работаем через<br><span class="a">Veles Finance</span></h2>
+      <p class="sub" data-lang="en">Veles Finance is a licensed platform for automated cryptocurrency trading. All bots live there, statistics are stored there, and results are displayed there. <b>AlgoTrade.fi is an official Veles Finance partner.</b> Commission is 20% of profit, capped at $50/month. AlgoTrade.fi receives 30% of that commission — our only revenue in this model.</p>
+      <p class="sub" data-lang="ru">Veles Finance — лицензированная платформа для автоматической торговли. Там работают боты, хранится статистика и отображаются результаты. <b>AlgoTrade.fi — официальный партнёр Veles Finance.</b> Комиссия платформы — 20% от прибыли, не более $50/мес. AlgoTrade.fi получает 30% от этой суммы — наш единственный заработок в данной модели.</p>
+
+      <div class="v-feat">
+        <div class="v-fn">01</div>
+        <div>
+          <div class="v-ft" data-lang="en">Transparent terminal</div>
+          <div class="v-ft" data-lang="ru">Прозрачный терминал</div>
+          <div class="v-fd" data-lang="en">All trades, P&L and statistics are displayed in your personal Veles Finance account in real time.</div>
+          <div class="v-fd" data-lang="ru">Все сделки, P&L и статистика отображаются в вашем личном кабинете Veles Finance в реальном времени.</div>
+        </div>
+      </div>
+      <div class="v-feat">
+        <div class="v-fn">02</div>
+        <div>
+          <div class="v-ft" data-lang="en">Your funds — on your exchange</div>
+          <div class="v-ft" data-lang="ru">Ваши средства — на вашей бирже</div>
+          <div class="v-fd" data-lang="en">Bot connects via API key with buy/sell rights only. Withdrawals are blocked at the exchange level.</div>
+          <div class="v-fd" data-lang="ru">Бот подключается через API-ключ с правами только на покупку и продажу. Вывод средств заблокирован на уровне биржи.</div>
+        </div>
+      </div>
+      <div class="v-feat">
+        <div class="v-fn">03</div>
+        <div>
+          <div class="v-ft" data-lang="en">$5 referral bonus</div>
+          <div class="v-ft" data-lang="ru">$5 реферальный бонус</div>
+          <div class="v-fd" data-lang="en">Register via our referral link — get $5 in trading commission. AlgoTrade.fi earns 30% from Veles commission, no extra costs for you.</div>
+          <div class="v-fd" data-lang="ru">Регистрируйтесь по нашей ссылке — получайте $5 на торговую комиссию. AlgoTrade.fi получает 30% от комиссии Veles, без дополнительных затрат для вас.</div>
+        </div>
+      </div>
+      <div class="v-feat">
+        <div class="v-fn">04</div>
+        <div>
+          <div class="v-ft" data-lang="en">Systematic and safe</div>
+          <div class="v-ft" data-lang="ru">Системно и безопасно</div>
+          <div class="v-fd" data-lang="en">Every bot passes backtesting before launch. Strategy adapts to market conditions. We do not launch bots without testing on historical data.</div>
+          <div class="v-fd" data-lang="ru">Каждый бот проходит бэктест перед запуском. Стратегия адаптируется под рыночные условия. Мы не запускаем ботов без тестирования на исторических данных.</div>
+        </div>
+      </div>
+      <div style="margin-top:28px">
+        <a href="https://veles.finance" target="_blank" class="btn btn-p">
+          <span data-lang-inline="en">Register — get $5</span>
+          <span data-lang-inline="ru">Зарегистрироваться — получить $5</span>
+        </a>
+      </div>
+    </div>
+    <div>
+      <div class="term">
+        <div class="term-top">
+          <div class="tdots"><div class="tdot" style="background:#333"></div><div class="tdot" style="background:#333"></div><div class="tdot" style="background:#333"></div></div>
+          <span class="tt">VELES FINANCE — GRID BOT — BTC/USDT</span>
+        </div>
+        <div class="term-body">
+          <div class="tl"><span class="tc">// AlgoTrade.fi · Official Partner</span></div>
+          <div class="tl"><span class="tc">// Bybit · Spot · Sub-account</span></div>
+          <div class="tl">&nbsp;</div>
+          <div class="tl"><span class="tc">status     </span><span class="tg">RUNNING</span></div>
+          <div class="tl"><span class="tc">strategy   </span><span class="tw">Grid Trading</span></div>
+          <div class="tl"><span class="tc">leverage   </span><span class="tg">NONE (Spot only)</span></div>
+          <div class="tl"><span class="tc">liquidation</span><span class="tg">IMPOSSIBLE</span></div>
+          <div class="tl">&nbsp;</div>
+          <div class="tl"><span class="tc">trades_24h </span><span class="tg">+47</span></div>
+          <div class="tl"><span class="tc">pnl_24h    </span><span class="tg">+$12.40  (+0.82%)</span></div>
+          <div class="tl"><span class="tc">pnl_total  </span><span class="tg">+$284.17 (+18.9%)</span></div>
+          <div class="tl">&nbsp;</div>
+          <div class="tl"><span class="tc">range      </span><span class="tw">$61,200 — $72,800</span></div>
+          <div class="tl"><span class="tc">grid_levels</span><span class="tw">24</span></div>
+          <div class="tl"><span class="tc">per_grid   </span><span class="tg">~0.48%</span></div>
+          <div class="tl">&nbsp;</div>
+          <div class="tl"><span class="tg">ready</span><span class="tw"> rebalance in 2h 14m </span><span class="tg cur">_</span></div>
+        </div>
+      </div>
+      <p style="font-size:10px;color:var(--dm);margin-top:8px;letter-spacing:.3px" data-lang="en">Illustrative terminal. Actual results depend on market and strategy parameters.</p>
+      <p style="font-size:10px;color:var(--dm);margin-top:8px;letter-spacing:.3px" data-lang="ru">Иллюстрация терминала. Реальные результаты зависят от рынка и параметров стратегии.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section class="w" id="security">
+  <div class="r">
+    <span class="lbl" data-lang="en">Security architecture</span>
+    <span class="lbl" data-lang="ru">Архитектура безопасности</span>
+    <h2 data-lang="en">A ready technical solution.<br><span class="a">Secure and reliable.</span></h2>
+    <h2 data-lang="ru">Готовое техническое решение.<br><span class="a">Безопасно и надёжно.</span></h2>
+    <p class="sub" data-lang="en">Every component of AlgoTrade.fi is built with security as the first principle. Your funds are never transferred to us. Your access credentials never leave your device.</p>
+    <p class="sub" data-lang="ru">Каждый компонент AlgoTrade.fi построен с безопасностью как первым принципом. Ваши средства никогда не передаются нам. Ваши учётные данные никогда не покидают ваше устройство.</p>
+  </div>
+  <div class="sec-grid r2">
+    <div class="sec-card">
+      <div class="sec-num">01</div>
+      <div class="sec-title" data-lang="en">API key with restricted rights</div>
+      <div class="sec-title" data-lang="ru">API-ключ с ограниченными правами</div>
+      <div class="sec-desc" data-lang="en">You create the API key yourself on the exchange. The bot only gets buy/sell rights. Withdrawal permission is not granted — it is technically impossible for anyone to withdraw funds through the bot.</div>
+      <div class="sec-desc" data-lang="ru">Вы создаёте API-ключ самостоятельно на бирже. Бот получает только права на покупку и продажу. Права на вывод не предоставляются — вывести средства через бота технически невозможно.</div>
+      <span class="sec-tag" data-lang="en">Exchange level protection</span>
+      <span class="sec-tag" data-lang="ru">Защита на уровне биржи</span>
+    </div>
+    <div class="sec-card">
+      <div class="sec-num">02</div>
+      <div class="sec-title" data-lang="en">Funds stay on your exchange</div>
+      <div class="sec-title" data-lang="ru">Средства остаются на вашей бирже</div>
+      <div class="sec-desc" data-lang="en">AlgoTrade.fi does not take funds under management. All capital is on your personal account on Bybit, Binance, OKX or another exchange. Protected by exchange infrastructure.</div>
+      <div class="sec-desc" data-lang="ru">AlgoTrade.fi не берёт средства в управление. Весь капитал находится на вашем личном аккаунте на Bybit, Binance, OKX или другой бирже. Защищено инфраструктурой биржи.</div>
+      <span class="sec-tag" data-lang="en">Non-custodial</span>
+      <span class="sec-tag" data-lang="ru">Non-custodial</span>
+    </div>
+    <div class="sec-card">
+      <div class="sec-num">03</div>
+      <div class="sec-title" data-lang="en">No liquidation risk</div>
+      <div class="sec-title" data-lang="ru">Без риска ликвидации</div>
+      <div class="sec-desc" data-lang="en">All strategies operate on spot market only — no leverage, no futures, no margin. Forced position closure is structurally impossible. Temporary drawdowns are possible; total loss is not.</div>
+      <div class="sec-desc" data-lang="ru">Все стратегии работают только на спот-рынке — без плеча, без фьючерсов, без маржи. Принудительное закрытие позиций структурно невозможно. Временная просадка возможна; полная потеря — нет.</div>
+      <span class="sec-tag" data-lang="en">Spot only</span>
+      <span class="sec-tag" data-lang="ru">Только спот</span>
+    </div>
+    <div class="sec-card">
+      <div class="sec-num">04</div>
+      <div class="sec-title" data-lang="en">Backtest before every launch</div>
+      <div class="sec-title" data-lang="ru">Бэктест перед каждым запуском</div>
+      <div class="sec-desc" data-lang="en">No bot is launched without prior testing on historical data. Results are provided to the client before launch. Strategy parameters are optimized based on test results.</div>
+      <div class="sec-desc" data-lang="ru">Ни один бот не запускается без предварительного тестирования на исторических данных. Результаты предоставляются клиенту до запуска. Параметры стратегии оптимизируются по итогам тестов.</div>
+      <span class="sec-tag" data-lang="en">Verified strategy</span>
+      <span class="sec-tag" data-lang="ru">Проверенная стратегия</span>
+    </div>
+    <div class="sec-card">
+      <div class="sec-num">05</div>
+      <div class="sec-title" data-lang="en">Licensed platforms only</div>
+      <div class="sec-title" data-lang="ru">Только лицензированные платформы</div>
+      <div class="sec-desc" data-lang="en">AlgoTrade.fi operates exclusively through licensed infrastructure: top-tier CEX exchanges and the Veles Finance platform. Smart contract for ALGO token will be audited before release.</div>
+      <div class="sec-desc" data-lang="ru">AlgoTrade.fi работает исключительно через лицензированную инфраструктуру: топовые CEX-биржи и платформу Veles Finance. Смарт-контракт токена ALGO пройдёт аудит перед выпуском.</div>
+      <span class="sec-tag" data-lang="en">Audit planned</span>
+      <span class="sec-tag" data-lang="ru">Аудит запланирован</span>
+    </div>
+    <div class="sec-card">
+      <div class="sec-num">06</div>
+      <div class="sec-title" data-lang="en">Full transparency</div>
+      <div class="sec-title" data-lang="ru">Полная прозрачность</div>
+      <div class="sec-desc" data-lang="en">All trades are visible in the Veles Finance terminal in real time. Commission only on profit. AlgoTrade.fi receives 30% of Veles commission — stated openly, no hidden fees.</div>
+      <div class="sec-desc" data-lang="ru">Все сделки видны в терминале Veles Finance в реальном времени. Комиссия только с прибыли. AlgoTrade.fi получает 30% от комиссии Veles — указано открыто, без скрытых платежей.</div>
+      <span class="sec-tag" data-lang="en">Real-time P&L</span>
+      <span class="sec-tag" data-lang="ru">P&L в реальном времени</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO START -->
+<section class="w" style="background:var(--bg2)" id="start">
+  <div class="r">
+    <span class="lbl" data-lang="en">How to start</span>
+    <span class="lbl" data-lang="ru">Как начать</span>
+    <h2 data-lang="en">Four steps to<br><span class="a">the first bot</span></h2>
+    <h2 data-lang="ru">Четыре шага до<br><span class="a">первого бота</span></h2>
+    <p class="sub" data-lang="en">The entire process takes 15–30 minutes. We assist at every step.</p>
+    <p class="sub" data-lang="ru">Весь процесс занимает 15–30 минут. Мы помогаем на каждом этапе.</p>
+  </div>
+  <div class="steps r2">
+    <div class="step">
+      <div class="s-n">01</div>
+      <div>
+        <div class="s-t" data-lang="en">Write to us on Telegram</div>
+        <div class="s-t" data-lang="ru">Напишите нам в Telegram</div>
+        <div class="s-d" data-lang="en">Tell us about your exchange, capital and goals. We select the optimal strategy and answer your questions.</div>
+        <div class="s-d" data-lang="ru">Расскажите о своей бирже, капитале и целях. Мы подберём оптимальную стратегию и ответим на вопросы.</div>
+        <span class="s-badge">@AlgoTradeBot</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="s-n">02</div>
+      <div>
+        <div class="s-t" data-lang="en">Register on Veles Finance</div>
+        <div class="s-t" data-lang="ru">Зарегистрируйтесь в Veles Finance</div>
+        <div class="s-d" data-lang="en">Register via our referral link — get $5 in trading commission. Takes 5 minutes.</div>
+        <div class="s-d" data-lang="ru">Зарегистрируйтесь по нашей реферальной ссылке — получите $5 на торговую комиссию. Занимает 5 минут.</div>
+        <span class="s-badge">veles.finance</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="s-n">03</div>
+      <div>
+        <div class="s-t" data-lang="en">Create an API key on your exchange</div>
+        <div class="s-t" data-lang="ru">Создайте API-ключ на бирже</div>
+        <div class="s-d" data-lang="en">Create a key with trade-only rights (buy/sell), no withdrawal permissions. Connect to Veles Finance. We send the instruction.</div>
+        <div class="s-d" data-lang="ru">Создайте ключ с правами только на торговлю (buy/sell), без прав на вывод. Подключите к Veles Finance. Мы высылаем инструкцию.</div>
+        <span class="s-badge" data-lang="en">10 minutes</span>
+        <span class="s-badge" data-lang="ru">10 минут</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="s-n">04</div>
+      <div>
+        <div class="s-t" data-lang="en">Bot is launched</div>
+        <div class="s-t" data-lang="ru">Бот запущен</div>
+        <div class="s-d" data-lang="en">We configure the strategy, run backtest and launch the bot. You receive trade notifications in Telegram and monitor P&L in the Veles Finance terminal.</div>
+        <div class="s-d" data-lang="ru">Мы настраиваем стратегию, проводим бэктест и запускаем бота. Вы получаете уведомления о сделках в Telegram и наблюдаете за P&L в терминале Veles Finance.</div>
+        <span class="s-badge" data-lang="en">Ready</span>
+        <span class="s-badge" data-lang="ru">Готово</span>
+      </div>
+    </div>
+  </div>
+  <div class="note r">
+    <span data-lang="en"><b>Your funds are always on your exchange, on your account.</b> We do not take funds under management. The bot trades only your assets via API with restricted rights. We recommend using a sub-account on the exchange.</span>
+    <span data-lang="ru"><b>Ваши деньги всегда на вашей бирже, на вашем аккаунте.</b> Мы не берём средства в управление. Бот торгует только вашими активами через API с ограниченными правами. Рекомендуем использовать суб-аккаунт на бирже.</span>
+  </div>
+</section>
+
+<!-- STRATEGIES -->
+<section class="w" id="strategies">
+  <div class="r">
+    <span class="lbl" data-lang="en">Strategies</span>
+    <span class="lbl" data-lang="ru">Стратегии</span>
+    <h2 data-lang="en">How the bot<br><span class="a">generates profit</span></h2>
+    <h2 data-lang="ru">Как бот<br><span class="a">зарабатывает</span></h2>
+    <p class="sub" data-lang="en">Two core approaches. Both operate on spot market — no leverage, no liquidation risk.</p>
+    <p class="sub" data-lang="ru">Два основных подхода. Оба работают на спот-рынке — без кредитного плеча, без риска ликвидации.</p>
+  </div>
+  <div class="strats r2">
+    <div class="sc">
+      <div class="sc-name">Grid Trading</div>
+      <div class="sc-sub" data-lang="en">Range price trading</div>
+      <div class="sc-sub" data-lang="ru">Торговля в диапазоне цены</div>
+      <div class="sc-rows">
+        <div class="sc-row"><span data-lang="en">Bot places orders across a grid of price levels. Buys on each step down, sells on each step up.</span><span data-lang="ru">Бот расставляет ордера по сетке уровней. На каждом шаге вниз покупает, на каждом шаге вверх продаёт.</span></div>
+        <div class="sc-row"><span data-lang="en">Profit is generated from the spread between buy and sell price on each grid level.</span><span data-lang="ru">Прибыль формируется из разницы между ценой покупки и продажи на каждом уровне сетки.</span></div>
+        <div class="sc-row"><span data-lang="en">Does not require predicting market direction. Grid updates automatically when market regime changes.</span><span data-lang="ru">Не требует прогнозирования направления. Сетка обновляется автоматически при смене режима рынка.</span></div>
+        <div class="sc-row"><span data-lang="en">Best for volatile assets: BTC, ETH, TON.</span><span data-lang="ru">Лучше всего для волатильных активов: BTC, ETH, TON.</span></div>
+      </div>
+      <div class="sc-roi" data-lang="en">Backtest ROI: 20–100% per year. Spot. No liquidation.</div>
+      <div class="sc-roi" data-lang="ru">ROI по бэктесту: 20–100% в год. Спот. Без ликвидации.</div>
+    </div>
+    <div class="sc">
+      <div class="sc-name">DCA</div>
+      <div class="sc-sub" data-lang="en">Dollar cost averaging</div>
+      <div class="sc-sub" data-lang="ru">Усреднение позиции</div>
+      <div class="sc-rows">
+        <div class="sc-row"><span data-lang="en">Bot buys the asset at regular intervals with fixed amounts, averaging the entry price.</span><span data-lang="ru">Бот регулярно покупает актив фиксированными суммами, усредняя цену входа.</span></div>
+        <div class="sc-row"><span data-lang="en">When price drops — buys more, lowering the average position cost.</span><span data-lang="ru">При снижении цены покупает больше — средняя цена позиции снижается.</span></div>
+        <div class="sc-row"><span data-lang="en">Temporary drawdown is not locked in — the bot continues accumulating.</span><span data-lang="ru">Временный убыток при просадке не фиксируется — бот продолжает накапливать.</span></div>
+        <div class="sc-row"><span data-lang="en">Suited for long-term accumulation of BTC, ETH, TON.</span><span data-lang="ru">Подходит для долгосрочного накопления BTC, ETH, TON.</span></div>
+      </div>
+      <div class="sc-roi" data-lang="en">Backtest ROI: 20–100% per year. Spot. No liquidation.</div>
+      <div class="sc-roi" data-lang="ru">ROI по бэктесту: 20–100% в год. Спот. Без ликвидации.</div>
+    </div>
+  </div>
+  <p style="margin-top:14px;font-size:10px;color:var(--dm);letter-spacing:.3px" class="r" data-lang="en">Historical results do not guarantee future performance. Cryptocurrency trading involves risk of capital loss.</p>
+  <p style="margin-top:14px;font-size:10px;color:var(--dm);letter-spacing:.3px" class="r" data-lang="ru">Исторические результаты не гарантируют будущую доходность. Торговля криптовалютами сопряжена с риском потери капитала.</p>
+</section>
+
+<!-- EXCHANGES -->
+<section class="ex-sec w" id="exchanges">
+  <div class="r">
+    <span class="lbl" data-lang="en">Supported exchanges</span>
+    <span class="lbl" data-lang="ru">Поддерживаемые биржи</span>
+    <h2 data-lang="en">9 exchanges.<br><span class="a">Official API.</span></h2>
+    <h2 data-lang="ru">9 бирж.<br><span class="a">Официальный API.</span></h2>
+  </div>
+  <div class="ex-grid r2">
+    <!-- Bybit -->
+    <a class="ex-card" href="https://bybit.com" target="_blank">
+      <div class="ex-icon">
+        <svg width="72" height="20" viewBox="0 0 72 20" fill="none">
+          <path d="M2 2h6c3 0 4.5 1.3 4.5 3.8 0 1.3-.55 2.3-1.65 2.75 1.4.45 2.15 1.6 2.15 3.05 0 2.7-1.7 4.1-5.1 4.1H2V2zm2.8 5.1H7.4c1.1 0 1.7-.55 1.7-1.45s-.55-1.35-1.7-1.35H4.8V7.1zm0 5.5h2.8c1.3 0 1.95-.6 1.95-1.65 0-.95-.65-1.55-1.95-1.55H4.8v3.2z" fill="#F0B90B"/>
+          <path d="M16 2h2.9l2.6 4.4L24.1 2H27l-4.15 6.8V16h-2.75V8.8L16 2z" fill="#E8E8E8"/>
+          <path d="M28.5 2h6.8c3.2 0 5 1.65 5 4.4 0 2.9-2 4.6-5.3 4.6H31.3V16H28.5V2zm2.8 6.5h3.8c1.65 0 2.55-.8 2.55-2.05 0-1.3-.9-2.05-2.55-2.05H31.3V8.5z" fill="#E8E8E8"/>
+          <path d="M41 2H54v2.5h-4.4V16H47V4.5H41V2z" fill="#E8E8E8"/>
+        </svg>
+      </div>
+      <div class="ex-name">Bybit</div>
+      <div class="ex-badge">REST + WS</div>
+    </a>
+    <!-- Binance -->
+    <a class="ex-card" href="https://binance.com" target="_blank">
+      <div class="ex-icon">
+        <svg width="80" height="20" viewBox="0 0 80 20" fill="none">
+          <path d="M10 3l2.5 2.5L10 8 7.5 5.5 10 3zm-4 4l2.5 2.5L6 12 3.5 9.5 6 7zm8 0l2.5 2.5L14 12l-2.5-2.5L14 7zm-4 4l2.5 2.5L10 14l-2.5-2.5L10 11zm-4 4l2.5 2.5L6 18l-2.5-2.5L6 15z" fill="#F0B90B"/>
+          <text x="22" y="14" font-family="Arial" font-weight="700" font-size="11" fill="#E8E8E8">BINANCE</text>
+        </svg>
+      </div>
+      <div class="ex-name">Binance</div>
+      <div class="ex-badge">REST + WS</div>
+    </a>
+    <!-- OKX -->
+    <a class="ex-card" href="https://okx.com" target="_blank">
+      <div class="ex-icon">
+        <svg width="56" height="20" viewBox="0 0 56 20" fill="none">
+          <rect x="1" y="7" width="6" height="6" fill="#E8E8E8"/>
+          <rect x="8" y="7" width="6" height="6" fill="#E8E8E8"/>
+          <rect x="4.5" y="3" width="6" height="6" fill="#E8E8E8"/>
+          <rect x="4.5" y="11" width="6" height="6" fill="#E8E8E8"/>
+          <text x="19" y="14" font-family="Arial" font-weight="700" font-size="13" fill="#E8E8E8">OKX</text>
+        </svg>
+      </div>
+      <div class="ex-name">OKX</div>
+      <div class="ex-badge">REST + WS</div>
+    </a>
+    <!-- Bitget -->
+    <a class="ex-card" href="https://bitget.com" target="_blank">
+      <div class="ex-icon">
+        <svg width="66" height="20" viewBox="0 0 66 20" fill="none">
+          <path d="M3 10L7 4l4 6-4 6-4-6z" fill="#00F0FF"/>
+          <path d="M8 10l4-6 4 6-4 6-4-6z" fill="#54C5EB" opacity=".8"/>
+          <text x="20" y="14" font-family="Arial" font-weight="700" font-size="11" fill="#E8E8E8">Bitget</text>
+        </svg>
+      </div>
+      <div class="ex-name">Bitget</div>
+      <div class="ex-badge">REST</div>
+    </a>
+    <!-- Gate.io -->
+    <a class="ex-card" href="https://gate.io" target="_blank">
+      <div class="ex-icon">
+        <svg width="62" height="20" viewBox="0 0 62 20" fill="none">
+          <circle cx="9" cy="10" r="6" stroke="#E8473F" stroke-width="2" fill="none"/>
+          <path d="M9 10h5" stroke="#E8473F" stroke-width="2" stroke-linecap="round"/>
+          <text x="19" y="14" font-family="Arial" font-weight="700" font-size="11" fill="#E8E8E8">Gate.io</text>
+        </svg>
+      </div>
+      <div class="ex-name">Gate.io</div>
+      <div class="ex-badge">REST</div>
+    </a>
+    <!-- BingX -->
+    <a class="ex-card" href="https://bingx.com" target="_blank">
+      <div class="ex-icon">
+        <svg width="58" height="20" viewBox="0 0 58 20" fill="none">
+          <path d="M2 5h4.5c2 0 3.2.9 3.2 2.6 0 .9-.45 1.65-1.2 2 .95.38 1.55 1.2 1.55 2.3 0 1.85-1.3 2.8-3.5 2.8H2V5zm2.3 3.7h2c.8 0 1.25-.38 1.25-1s-.45-1-1.25-1H4.3v2zm0 3.95h2.2c.9 0 1.45-.45 1.45-1.2s-.55-1.2-1.45-1.2H4.3v2.4z" fill="#1DA2FF"/>
+          <text x="14" y="14" font-family="Arial" font-weight="700" font-size="11" fill="#E8E8E8">BingX</text>
+        </svg>
+      </div>
+      <div class="ex-name">BingX</div>
+      <div class="ex-badge">REST</div>
+    </a>
+    <!-- HTX -->
+    <a class="ex-card" href="https://htx.com" target="_blank">
+      <div class="ex-icon">
+        <svg width="44" height="20" viewBox="0 0 44 20" fill="none">
+          <path d="M2 4v12M2 10h7M9 4v12" stroke="#1569B5" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="14" y="14" font-family="Arial" font-weight="700" font-size="13" fill="#E8E8E8">HTX</text>
+        </svg>
+      </div>
+      <div class="ex-name">HTX</div>
+      <div class="ex-badge">REST</div>
+    </a>
+    <!-- BitMEX -->
+    <a class="ex-card" href="https://bitmex.com" target="_blank">
+      <div class="ex-icon">
+        <svg width="68" height="20" viewBox="0 0 68 20" fill="none">
+          <path d="M2 4l3.5 12M5.5 4l3.5 12M2 10h7" stroke="#FF5A00" stroke-width="2" stroke-linecap="round"/>
+          <text x="14" y="14" font-family="Arial" font-weight="700" font-size="11" fill="#E8E8E8">BitMEX</text>
+        </svg>
+      </div>
+      <div class="ex-name">BitMEX</div>
+      <div class="ex-badge">REST</div>
+    </a>
+    <!-- KuCoin -->
+    <a class="ex-card soon" href="https://kucoin.com" target="_blank">
+      <div class="ex-icon">
+        <svg width="66" height="20" viewBox="0 0 66 20" fill="none">
+          <path d="M2 4v12M2 10l5-6M2 10l5 6" stroke="#23AF91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="11" y="14" font-family="Arial" font-weight="700" font-size="11" fill="#E8E8E8">KuCoin</text>
+        </svg>
+      </div>
+      <div class="ex-name">KuCoin</div>
+      <div class="ex-badge soon-b" data-lang="en">Soon</div>
+      <div class="ex-badge soon-b" data-lang="ru">Скоро</div>
+    </a>
+    <!-- Veles Finance (platform) -->
+    <a class="ex-card" href="https://veles.finance" target="_blank">
+      <div class="ex-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <polygon points="12,2 22,8 22,16 12,22 2,16 2,8" stroke="#00FF88" stroke-width="1.5" fill="none"/>
+          <polygon points="12,6 18,9.5 18,14.5 12,18 6,14.5 6,9.5" fill="#00FF88" opacity=".15"/>
+          <circle cx="12" cy="12" r="2" fill="#00FF88"/>
+        </svg>
+      </div>
+      <div class="ex-name">Veles Finance</div>
+      <div class="ex-badge" data-lang="en">Platform</div>
+      <div class="ex-badge" data-lang="ru">Платформа</div>
+    </a>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="w" style="background:var(--bg2)" id="partners">
+  <div class="r">
+    <span class="lbl" data-lang="en">Technology partners</span>
+    <span class="lbl" data-lang="ru">Технологические партнёры</span>
+    <h2 data-lang="en">Infrastructure we<br><span class="a">build on</span></h2>
+    <h2 data-lang="ru">Инфраструктура<br><span class="a">проекта</span></h2>
+  </div>
+  <div class="pt-grid r2">
+    <!-- TON -->
+    <a class="pt-card" href="https://ton.org" target="_blank">
+      <div class="pt-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="17" fill="#0098EA" opacity=".15" stroke="#0098EA" stroke-width="1"/>
+          <path d="M12 13h12l-6 11-6-11z" fill="#0098EA"/>
+          <path d="M18 13v11" stroke="rgba(0,0,0,0.2)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="pt-name">TON Blockchain</div>
+      <div class="pt-role" data-lang="en">Native blockchain for ALGO token</div>
+      <div class="pt-role" data-lang="ru">Нативный блокчейн токена ALGO</div>
+    </a>
+    <!-- Veles -->
+    <a class="pt-card" href="https://veles.finance" target="_blank">
+      <div class="pt-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <polygon points="18,3 33,12 33,24 18,33 3,24 3,12" stroke="#00FF88" stroke-width="1.5" fill="none"/>
+          <polygon points="18,9 27,14 27,22 18,27 9,22 9,14" fill="#00FF88" opacity=".1"/>
+          <circle cx="18" cy="18" r="3" fill="#00FF88"/>
+        </svg>
+      </div>
+      <div class="pt-name">Veles Finance</div>
+      <div class="pt-role" data-lang="en">Official partner · Bot platform</div>
+      <div class="pt-role" data-lang="ru">Официальный партнёр · Платформа ботов</div>
+    </a>
+    <!-- DEX Screener -->
+    <a class="pt-card" href="https://dexscreener.com" target="_blank">
+      <div class="pt-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect x="2" y="2" width="32" height="32" rx="4" fill="#1A1A2E" stroke="#2563EB" stroke-width="1"/>
+          <polyline points="5,26 10,18 16,22 22,12 31,8" stroke="#2563EB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="31" cy="8" r="2" fill="#00FF88"/>
+        </svg>
+      </div>
+      <div class="pt-name">DEX Screener</div>
+      <div class="pt-role" data-lang="en">Token listing platform</div>
+      <div class="pt-role" data-lang="ru">Платформа листинга токена</div>
+    </a>
+    <!-- Blum -->
+    <a class="pt-card" href="https://t.me/BlumCryptoBot" target="_blank">
+      <div class="pt-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="17" fill="#1A2A1A" stroke="#00CC66" stroke-width="1"/>
+          <path d="M11 18c0-3.9 3.1-7 7-7s7 3.1 7 7-3.1 7-7 7" stroke="#00CC66" stroke-width="2" stroke-linecap="round"/>
+          <path d="M18 11v14M11 18h14" stroke="#00CC66" stroke-width="1" opacity=".3"/>
+          <circle cx="18" cy="18" r="2.5" fill="#00CC66"/>
+        </svg>
+      </div>
+      <div class="pt-name">Blum</div>
+      <div class="pt-role" data-lang="en">Token distribution channel</div>
+      <div class="pt-role" data-lang="ru">Канал распределения токена</div>
+    </a>
+    <!-- STON.fi -->
+    <a class="pt-card" href="https://ston.fi" target="_blank">
+      <div class="pt-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="17" fill="#1A1A2A" stroke="#6C5CE7" stroke-width="1"/>
+          <path d="M10 22c1.5-4 4-6 8-6s6.5 2 8 6" stroke="#6C5CE7" stroke-width="2" stroke-linecap="round"/>
+          <path d="M10 14c1.5 4 4 6 8 6s6.5-2 8-6" stroke="#6C5CE7" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="pt-name">STON.fi</div>
+      <div class="pt-role" data-lang="en">DEX for ALGO token listing</div>
+      <div class="pt-role" data-lang="ru">DEX для листинга токена ALGO</div>
+    </a>
+    <!-- TradingView -->
+    <a class="pt-card" href="https://tradingview.com" target="_blank">
+      <div class="pt-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect x="2" y="2" width="32" height="32" rx="4" fill="#131722" stroke="#2962FF" stroke-width="1"/>
+          <path d="M6 24l7-8 6 4 9-12" stroke="#2962FF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="pt-name">TradingView</div>
+      <div class="pt-role" data-lang="en">Charts and signals</div>
+      <div class="pt-role" data-lang="ru">Графики и сигналы</div>
+    </a>
+    <!-- CMC -->
+    <a class="pt-card" href="https://coinmarketcap.com" target="_blank">
+      <div class="pt-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="17" fill="#1A1A1A" stroke="#17C784" stroke-width="1"/>
+          <text x="8" y="23" font-family="Arial" font-weight="900" font-size="13" fill="#17C784">CMC</text>
+        </svg>
+      </div>
+      <div class="pt-name">CoinMarketCap</div>
+      <div class="pt-role" data-lang="en">Market data API</div>
+      <div class="pt-role" data-lang="ru">API рыночных данных</div>
+    </a>
+    <!-- Telegram -->
+    <a class="pt-card" href="https://t.me/AlgoTradeBot" target="_blank">
+      <div class="pt-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="17" fill="#1A2A3A" stroke="#2AABEE" stroke-width="1"/>
+          <path d="M8 18l20-8-8 20-3-8-9-4z" fill="none" stroke="#2AABEE" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M17 22l-4-4 13-9" stroke="#2AABEE" stroke-width="1" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="pt-name">Telegram Bot API</div>
+      <div class="pt-role" data-lang="en">Main user interface</div>
+      <div class="pt-role" data-lang="ru">Основной интерфейс</div>
+    </a>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pr-sec w" id="pricing">
+  <div class="r">
+    <span class="lbl" data-lang="en">Pricing</span>
+    <span class="lbl" data-lang="ru">Стоимость</span>
+    <h2 data-lang="en">Pay only when<br><span class="a">you profit</span></h2>
+    <h2 data-lang="ru">Платите только<br>когда <span class="a">зарабатываете</span></h2>
+    <p class="sub" data-lang="en">Veles Finance commission — 20% of bot profit, capped at $50/month. AlgoTrade.fi receives 30% of that commission. No hidden fees.</p>
+    <p class="sub" data-lang="ru">Комиссия Veles Finance — 20% от прибыли бота, не более $50/мес. AlgoTrade.fi получает 30% от этой суммы. Никаких скрытых платежей.</p>
+  </div>
+  <div class="pr-grid r2">
+    <div class="pr-card">
+      <span class="pr-badge" data-lang="en">SIGNALS</span>
+      <span class="pr-badge" data-lang="ru">СИГНАЛЫ</span>
+      <div class="pr-name" data-lang="en">Free signals</div>
+      <div class="pr-name" data-lang="ru">Сигналы</div>
+      <div class="pr-for" data-lang="en">For beginners. From $10.</div>
+      <div class="pr-for" data-lang="ru">Для начинающих. От $10.</div>
+      <div class="pr-amt" data-lang="en">Free</div>
+      <div class="pr-amt" data-lang="ru">Бесплатно</div>
+      <div class="pr-per" data-lang="en">Telegram channel</div>
+      <div class="pr-per" data-lang="ru">Telegram-канал</div>
+      <div class="pr-div"></div>
+      <ul class="pr-list">
+        <li data-lang="en">Trading signals in Telegram</li>
+        <li data-lang="ru">Торговые сигналы в Telegram</li>
+        <li data-lang="en">Manual entry on your exchange</li>
+        <li data-lang="ru">Вход в сделку вручную на бирже</li>
+        <li data-lang="en">AI assistant for market questions</li>
+        <li data-lang="ru">AI-ассистент по вопросам рынка</li>
+        <li class="off" data-lang="en">Automated bot</li>
+        <li class="off" data-lang="ru">Автоматический бот</li>
+        <li class="off" data-lang="en">Backtest report</li>
+        <li class="off" data-lang="ru">Отчёт бэктеста</li>
+      </ul>
+      <a href="https://t.me/AlgoTradeFi" target="_blank" class="btn btn-m" style="width:100%;justify-content:center">
+        <span data-lang="en">Subscribe</span>
+        <span data-lang="ru">Подписаться</span>
+      </a>
+    </div>
+    <div class="pr-card feat">
+      <span class="pr-badge" data-lang="en">MAIN</span>
+      <span class="pr-badge" data-lang="ru">ОСНОВНОЙ</span>
+      <div class="pr-name" data-lang="en">Trading bot</div>
+      <div class="pr-name" data-lang="ru">Бот</div>
+      <div class="pr-for" data-lang="en">Automated trading. From $100.</div>
+      <div class="pr-for" data-lang="ru">Автоматическая торговля. От $100.</div>
+      <div class="pr-amt">20%</div>
+      <div class="pr-per" data-lang="en">Veles commission from profit · max $50/mo</div>
+      <div class="pr-per" data-lang="ru">Комиссия Veles с прибыли · не более $50/мес</div>
+      <div class="pr-div"></div>
+      <ul class="pr-list">
+        <li data-lang="en">Bot setup for your strategy</li>
+        <li data-lang="ru">Настройка бота под вашу стратегию</li>
+        <li data-lang="en">Backtest on historical data</li>
+        <li data-lang="ru">Бэктест на исторических данных</li>
+        <li data-lang="en">API connection to your exchange</li>
+        <li data-lang="ru">Подключение к вашей бирже через API</li>
+        <li data-lang="en">Trade notifications in Telegram</li>
+        <li data-lang="ru">Уведомления о каждой сделке в Telegram</li>
+        <li data-lang="en">Monitoring and team support</li>
+        <li data-lang="ru">Мониторинг и поддержка команды</li>
+        <li data-lang="en">AlgoTrade.fi gets 30% of Veles fee</li>
+        <li data-lang="ru">AlgoTrade.fi получает 30% от комиссии Veles</li>
+      </ul>
+      <a href="https://t.me/AlgoTradeBot" target="_blank" class="btn btn-p" style="width:100%;justify-content:center">
+        <span data-lang="en">Write to us</span>
+        <span data-lang="ru">Написать нам</span>
+      </a>
+    </div>
+    <div class="pr-card">
+      <span class="pr-badge" data-lang="en">CUSTOM</span>
+      <span class="pr-badge" data-lang="ru">РАЗРАБОТКА</span>
+      <div class="pr-name" data-lang="en">Custom development</div>
+      <div class="pr-name" data-lang="ru">Кастом</div>
+      <div class="pr-for" data-lang="en">Individual solution. Any scale.</div>
+      <div class="pr-for" data-lang="ru">Индивидуальное решение. Любой масштаб.</div>
+      <div class="pr-amt" data-lang="en">On request</div>
+      <div class="pr-amt" data-lang="ru">По запросу</div>
+      <div class="pr-per" data-lang="en">One-time fee + % of profit</div>
+      <div class="pr-per" data-lang="ru">Разовая стоимость + % от прибыли</div>
+      <div class="pr-div"></div>
+      <ul class="pr-list">
+        <li data-lang="en">Bot built to your specification</li>
+        <li data-lang="ru">Разработка бота под ваше ТЗ</li>
+        <li data-lang="en">Telegram bots for channels/projects</li>
+        <li data-lang="ru">Telegram-боты для каналов и проектов</li>
+        <li data-lang="en">Exchange API integrations</li>
+        <li data-lang="ru">API-интеграции с биржами</li>
+        <li data-lang="en">TON on-chain analytics and alerts</li>
+        <li data-lang="ru">On-chain аналитика и алерты TON</li>
+        <li data-lang="en">White-label solutions</li>
+        <li data-lang="ru">White-label решения</li>
+        <li data-lang="en">Full documentation and support</li>
+        <li data-lang="ru">Полная документация и поддержка</li>
+      </ul>
+      <a href="https://t.me/AlgoTradeBot" target="_blank" class="btn btn-s" style="width:100%;justify-content:center">
+        <span data-lang="en">Discuss project</span>
+        <span data-lang="ru">Обсудить проект</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TOKEN -->
+<section class="w" id="token">
+  <div class="tok-grid">
+    <div class="r">
+      <span class="lbl" data-lang="en">ALGO Token</span>
+      <span class="lbl" data-lang="ru">Токен ALGO</span>
+      <h2 data-lang="en">Ecosystem<br><span class="a">utility token</span></h2>
+      <h2 data-lang="ru">Утилити-токен<br><span class="a">экосистемы</span></h2>
+      <p class="sub" data-lang="en">ALGO is the native token of AlgoTrade.fi on TON blockchain, Jetton TEP-74 standard. Gives access to private features of the platform.</p>
+      <p class="sub" data-lang="ru">ALGO — нативный токен AlgoTrade.fi на блокчейне TON, стандарт Jetton TEP-74. Даёт доступ к закрытым возможностям платформы.</p>
+      <div class="p-tbl" style="margin-top:24px">
+        <div class="p-row"><span class="p-k" data-lang="en">Ticker</span><span class="p-k" data-lang="ru">Тикер</span><span class="p-v g">$ALGO</span></div>
+        <div class="p-row"><span class="p-k">Blockchain</span><span class="p-v">TON</span></div>
+        <div class="p-row"><span class="p-k" data-lang="en">Standard</span><span class="p-k" data-lang="ru">Стандарт</span><span class="p-v">Jetton TEP-74</span></div>
+        <div class="p-row"><span class="p-k" data-lang="en">Total supply</span><span class="p-k" data-lang="ru">Общий выпуск</span><span class="p-v">1 000 000 000</span></div>
+        <div class="p-row"><span class="p-k" data-lang="en">Extra emission</span><span class="p-k" data-lang="ru">Доп. эмиссия</span><span class="p-v" data-lang="en">None</span><span class="p-v" data-lang="ru">отсутствует</span></div>
+        <div class="p-row"><span class="p-k" data-lang="en">Listing</span><span class="p-k" data-lang="ru">Листинг</span><span class="p-v">DEX Screener · Q3 2026</span></div>
+        <div class="p-row"><span class="p-k">DEX</span><span class="p-v">STON.fi / DeDust</span></div>
+        <div class="p-row"><span class="p-k" data-lang="en">Smart contract</span><span class="p-k" data-lang="ru">Смарт-контракт</span><span class="p-v y" data-lang="en">In development</span><span class="p-v y" data-lang="ru">В разработке</span></div>
+      </div>
+      <span class="dist-lbl" data-lang="en">TOKEN DISTRIBUTION</span>
+      <span class="dist-lbl" data-lang="ru">РАСПРЕДЕЛЕНИЕ ТОКЕНОВ</span>
+      <div id="dist">
+        <div class="dr"><div class="dr-h"><span class="dr-n" data-lang="en">Community & Rewards</span><span class="dr-n" data-lang="ru">Комьюнити и награды</span><span class="dr-p">30%</span></div><div class="d-bar"><div class="d-fill" data-w="100"></div></div></div>
+        <div class="dr"><div class="dr-h"><span class="dr-n" data-lang="en">Liquidity pool</span><span class="dr-n" data-lang="ru">Пул ликвидности</span><span class="dr-p">20%</span></div><div class="d-bar"><div class="d-fill" data-w="67"></div></div></div>
+        <div class="dr"><div class="dr-h"><span class="dr-n" data-lang="en">Team — 24mo vesting</span><span class="dr-n" data-lang="ru">Команда — вестинг 24 мес</span><span class="dr-p">15%</span></div><div class="d-bar"><div class="d-fill" data-w="50"></div></div></div>
+        <div class="dr"><div class="dr-h"><span class="dr-n" data-lang="en">Development</span><span class="dr-n" data-lang="ru">Разработка</span><span class="dr-p">15%</span></div><div class="d-bar"><div class="d-fill" data-w="50"></div></div></div>
+        <div class="dr"><div class="dr-h"><span class="dr-n" data-lang="en">Marketing</span><span class="dr-n" data-lang="ru">Маркетинг</span><span class="dr-p">10%</span></div><div class="d-bar"><div class="d-fill" data-w="33"></div></div></div>
+        <div class="dr"><div class="dr-h"><span class="dr-n" data-lang="en">Reserve</span><span class="dr-n" data-lang="ru">Резерв</span><span class="dr-p">10%</span></div><div class="d-bar"><div class="d-fill" data-w="33"></div></div></div>
+      </div>
+    </div>
+    <div class="r2">
+      <div class="u-now">
+        <span class="u-lbl" data-lang="en">AVAILABLE NOW</span>
+        <span class="u-lbl" data-lang="ru">ДОСТУПНО СЕЙЧАС</span>
+        <ul class="u-list">
+          <li data-lang="en">Access to private team Telegram channel</li>
+          <li data-lang="ru">Доступ к приватному Telegram-каналу команды</li>
+          <li data-lang="en">Discount on Veles Finance subscription</li>
+          <li data-lang="ru">Скидка на подписку Veles Finance</li>
+          <li data-lang="en">Early access to new trading bots</li>
+          <li data-lang="ru">Ранний доступ к новым торговым ботам</li>
+        </ul>
+      </div>
+      <div style="border:1px solid var(--line);padding:18px;margin:10px 0">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mu);margin-bottom:12px;display:block" data-lang="en">ROADMAP Q3 2026</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--mu);margin-bottom:12px;display:block" data-lang="ru">ROADMAP Q3 2026</span>
+        <ul class="u-list">
+          <li data-lang="en">DAO governance voting</li>
+          <li data-lang="ru">Голосование DAO за развитие платформы</li>
+          <li data-lang="en">Staking — passive income from ecosystem fees</li>
+          <li data-lang="ru">Стейкинг — пассивный доход с комиссий</li>
+          <li data-lang="en">Priority trading signals and analytics</li>
+          <li data-lang="ru">Приоритетные сигналы и аналитика</li>
+          <li data-lang="en">Advanced TON Blockchain Scanner</li>
+          <li data-lang="ru">Расширенный TON Blockchain Scanner</li>
+        </ul>
+      </div>
+      <div class="note">
+        <span data-lang="en">Team tokens locked for <b>24 months</b> with 6-month cliff. Buyback program funded from ecosystem revenue.</span>
+        <span data-lang="ru">Токены команды заблокированы на <b>24 месяца</b> с клифом 6 мес. Buyback-программа финансируется из доходов экосистемы.</span>
+      </div>
+      <a href="https://t.me/AlgoTradeBot" target="_blank" class="btn btn-p" style="display:block;text-align:center;margin-top:12px">
+        <span data-lang="en">Learn about ALGO token</span>
+        <span data-lang="ru">Узнать про токен ALGO</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- DEX -->
+<section class="dex-sec w" id="dex">
+  <div class="r">
+    <span class="lbl" data-lang="en">Token launch</span>
+    <span class="lbl" data-lang="ru">Листинг токена</span>
+    <h2 data-lang="en">Launch on<br><span class="a">DEX Screener</span></h2>
+    <h2 data-lang="ru">Запуск на<br><span class="a">DEX Screener</span></h2>
+    <p class="sub" data-lang="en">ALGO token will be listed on DEX Screener — the main DEX aggregator in the TON ecosystem. Trading via STON.fi and DeDust.</p>
+    <p class="sub" data-lang="ru">Токен ALGO будет размещён на DEX Screener — основном агрегаторе DEX-торгов в TON-экосистеме. Торговля через STON.fi и DeDust.</p>
+  </div>
+  <div class="dex-two r2" style="margin-top:44px">
+    <div>
+      <div class="dex-box">
+        <div class="dex-title" data-lang="en">Listing parameters</div>
+        <div class="dex-title" data-lang="ru">Параметры листинга</div>
+        <div class="dex-sub" data-lang="en">Token appears on DEX Screener after IDO and adding liquidity to STON.fi.</div>
+        <div class="dex-sub" data-lang="ru">Токен появится на DEX Screener после IDO и добавления ликвидности на STON.fi.</div>
+        <div class="d-params">
+          <div class="d-p"><span class="d-pk">Platform</span><span class="d-pv g">DEX Screener</span></div>
+          <div class="d-p"><span class="d-pk">DEX</span><span class="d-pv">STON.fi / DeDust</span></div>
+          <div class="d-p"><span class="d-pk">Blockchain</span><span class="d-pv">TON</span></div>
+          <div class="d-p"><span class="d-pk" data-lang="en">Liquidity pool</span><span class="d-pk" data-lang="ru">Пул ликвидности</span><span class="d-pv" data-lang="en">20% of supply</span><span class="d-pv" data-lang="ru">20% от выпуска</span></div>
+          <div class="d-p"><span class="d-pk" data-lang="en">Listing date</span><span class="d-pk" data-lang="ru">Дата листинга</span><span class="d-pv">Q3 2026</span></div>
+          <div class="d-p"><span class="d-pk" data-lang="en">Trading pair</span><span class="d-pk" data-lang="ru">Торговая пара</span><span class="d-pv">ALGO / TON</span></div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:14px">
+        <span data-lang="en">Before listing, token can be obtained through the Blum Drop campaign. Early participants receive tokens before public trading starts.</span>
+        <span data-lang="ru">До листинга токен можно получить через Blum Drop-кампанию. Ранние участники получают токены до публичного старта торгов.</span>
+      </div>
+    </div>
+    <div>
+      <span class="lbl" data-lang="en">Blum — distribution channel</span>
+      <span class="lbl" data-lang="ru">Blum — канал распределения</span>
+      <p class="sub" data-lang="en">Blum is the leading token distribution platform within the TON ecosystem. ALGO pre-listing distribution is conducted through Blum.</p>
+      <p class="sub" data-lang="ru">Blum — ведущая платформа распределения токенов в TON-экосистеме. Предлистинговое распределение ALGO проводится через Blum.</p>
+      <div class="blum-rows">
+        <div class="blum-row">
+          <div class="b-n">01</div>
+          <div>
+            <div class="b-t" data-lang="en">Follow the announcement</div>
+            <div class="b-t" data-lang="ru">Следите за анонсом</div>
+            <div class="b-d" data-lang="en">Subscribe to @AlgoTradeFi channel. The Blum Drop campaign start date will be announced there.</div>
+            <div class="b-d" data-lang="ru">Подпишитесь на канал @AlgoTradeFi. Дата старта Blum Drop-кампании будет объявлена там.</div>
+          </div>
+        </div>
+        <div class="blum-row">
+          <div class="b-n">02</div>
+          <div>
+            <div class="b-t" data-lang="en">Participate in Drop</div>
+            <div class="b-t" data-lang="ru">Участвуйте в Drop</div>
+            <div class="b-d" data-lang="en">Complete tasks in the Blum app — earn ALGO tokens before the DEX listing.</div>
+            <div class="b-d" data-lang="ru">Выполняйте задания в приложении Blum — получайте токены ALGO до листинга на DEX.</div>
+          </div>
+        </div>
+        <div class="blum-row">
+          <div class="b-n">03</div>
+          <div>
+            <div class="b-t" data-lang="en">Trade after listing</div>
+            <div class="b-t" data-lang="ru">Торгуйте после листинга</div>
+            <div class="b-d" data-lang="en">After launch on STON.fi, ALGO appears on DEX Screener. Charts, volumes and liquidity in open access.</div>
+            <div class="b-d" data-lang="ru">После запуска на STON.fi токен ALGO появится на DEX Screener. Графики, объёмы и ликвидность в открытом доступе.</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <a href="https://t.me/AlgoTradeFi" target="_blank" class="btn btn-s">
+          <span data-lang="en">Follow announcement</span>
+          <span data-lang="ru">Следить за анонсом</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="w" style="background:var(--bg2)" id="faq">
+  <div class="r">
+    <span class="lbl" data-lang="en">FAQ</span>
+    <span class="lbl" data-lang="ru">Частые вопросы</span>
+    <h2 data-lang="en">Answers to<br><span class="a">key questions</span></h2>
+    <h2 data-lang="ru">Ответы на<br><span class="a">главные вопросы</span></h2>
+  </div>
+  <div class="faq-list r2">
+    <div class="faq-item" onclick="faq(this)">
+      <div class="faq-q"><span data-lang="en">Do you have access to my funds?</span><span data-lang="ru">Вы имеете доступ к моим деньгам?</span><span class="faq-i">+</span></div>
+      <div class="faq-a"><span data-lang="en">No. Funds always stay on your exchange, on your account. The bot connects via API key with buy/sell rights only. Withdrawal is blocked at the exchange level when creating the key.</span><span data-lang="ru">Нет. Деньги всегда на вашей бирже, на вашем аккаунте. Бот подключается через API-ключ с правами только на покупку и продажу. Вывод заблокирован на уровне биржи при создании ключа.</span></div>
+    </div>
+    <div class="faq-item" onclick="faq(this)">
+      <div class="faq-q"><span data-lang="en">What if the bot goes into drawdown?</span><span data-lang="ru">Что если бот идёт в минус?</span><span class="faq-i">+</span></div>
+      <div class="faq-a"><span data-lang="en">The bot does not lock in losses. When price falls, the Grid bot continues placing buy orders at lower levels, the DCA bot accumulates more. Total loss is impossible — spot trading with no leverage.</span><span data-lang="ru">Бот не фиксирует убыток. При снижении цены Grid-бот выставляет ордера на более низких уровнях, DCA-бот накапливает больше. Полная потеря исключена — спот без плеча.</span></div>
+    </div>
+    <div class="faq-item" onclick="faq(this)">
+      <div class="faq-q"><span data-lang="en">How much is needed to start?</span><span data-lang="ru">Сколько нужно для старта?</span><span class="faq-i">+</span></div>
+      <div class="faq-a"><span data-lang="en">For manual signals — from $10. For an automated bot — from $100. Veles Finance commission is 20% of profit, capped at $50/month. AlgoTrade.fi gets 30% of that.</span><span data-lang="ru">Для сигналов — от $10. Для автоматического бота — от $100. Комиссия Veles — 20% от прибыли, не более $50/мес. AlgoTrade.fi получает 30% от этой суммы.</span></div>
+    </div>
+    <div class="faq-item" onclick="faq(this)">
+      <div class="faq-q"><span data-lang="en">What is Veles Finance and why $5 on registration?</span><span data-lang="ru">Что такое Veles Finance и почему $5 при регистрации?</span><span class="faq-i">+</span></div>
+      <div class="faq-a"><span data-lang="en">Veles Finance is a licensed automated trading platform. AlgoTrade.fi is an official referral partner. Registering via our link gives $5 in trading commission. Platform fee is 20% of profit, max $50/mo. Our earnings are 30% of that fee.</span><span data-lang="ru">Veles Finance — лицензированная платформа для автоматической торговли. AlgoTrade.fi — официальный реферальный партнёр. Регистрация по нашей ссылке даёт $5 на торговую комиссию. Платформа берёт 20% от прибыли, до $50/мес. Наш заработок — 30% от этой суммы.</span></div>
+    </div>
+    <div class="faq-item" onclick="faq(this)">
+      <div class="faq-q"><span data-lang="en">Is this reliable?</span><span data-lang="ru">Это надёжно?</span><span class="faq-i">+</span></div>
+      <div class="faq-a"><span data-lang="en">AlgoTrade.fi operates through licensed platforms — top-tier CEX exchanges and Veles Finance. Bots run in real time. Every solution is tested before launch. Your funds are protected by exchange infrastructure. ALGO smart contract will be audited before release.</span><span data-lang="ru">AlgoTrade.fi работает через лицензированные платформы — топовые CEX-биржи и Veles Finance. Боты работают в реальном времени. Каждое решение тестируется перед запуском. Ваши средства защищены инфраструктурой бирж. Смарт-контракт ALGO пройдёт аудит.</span></div>
+    </div>
+    <div class="faq-item" onclick="faq(this)">
+      <div class="faq-q"><span data-lang="en">Why do I need the ALGO token if I just want to trade?</span><span data-lang="ru">Зачем токен ALGO если я просто хочу торговать?</span><span class="faq-i">+</span></div>
+      <div class="faq-a"><span data-lang="en">The token is not required for trading. It is for those who want to be part of the ecosystem: private channel access, Veles discount, early bot access, and future DAO governance and staking.</span><span data-lang="ru">Токен не обязателен для торговли. Он для тех, кто хочет быть частью экосистемы: приватный канал, скидка на Veles, ранний доступ к ботам, будущие DAO и стейкинг.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="w" id="team">
+  <div class="r">
+    <span class="lbl" data-lang="en">Team</span>
+    <span class="lbl" data-lang="ru">Команда</span>
+    <h2 data-lang="en">Who is<br><span class="a">behind this</span></h2>
+    <h2 data-lang="ru">Кто стоит<br><span class="a">за проектом</span></h2>
+  </div>
+  <div class="team-card r2">
+    <div class="t-badge">AF</div>
+    <div>
+      <div class="t-name" data-lang="en">Founder, AlgoTrade.fi</div>
+      <div class="t-name" data-lang="ru">Основатель AlgoTrade.fi</div>
+      <div class="t-role" data-lang="en">DEVELOPER · TRADER · ANALYST</div>
+      <div class="t-role" data-lang="ru">РАЗРАБОТЧИК · ТРЕЙДЕР · АНАЛИТИК</div>
+      <div class="t-bio" data-lang="en">5+ years of active trading in crypto markets. 2 years developing algorithmic trading systems. 2 years developing AI tools on Python and LLM. Official Veles Finance partner. All products run in real time. Every solution is tested before launch — systematic and secure approach.</div>
+      <div class="t-bio" data-lang="ru">Более 5 лет активной торговли на крипторынке. 2 года разработки алгоритмических торговых систем. 2 года разработки AI-инструментов на Python и LLM. Официальный партнёр Veles Finance. Все продукты работают в реальном времени. Системный и безопасный подход — каждое решение тестируется перед запуском.</div>
+      <div class="t-tags">
+        <span class="t-tag" data-lang="en">5+ YRS TRADING</span>
+        <span class="t-tag" data-lang="ru">5+ ЛЕТ В ТРЕЙДИНГЕ</span>
+        <span class="t-tag">PYTHON</span>
+        <span class="t-tag">ALGO TRADING</span>
+        <span class="t-tag">TON / DEFI</span>
+        <span class="t-tag">VELES PARTNER</span>
+        <span class="t-tag" data-lang="en">2 YRS AI / LLM</span>
+        <span class="t-tag" data-lang="ru">2 ГОДА AI / LLM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec">
+  <div class="cta-big r" data-lang="en">START<br>TODAY</div>
+  <div class="cta-big r" data-lang="ru">НАЧНИТЕ<br>СЕГОДНЯ</div>
+  <div class="cta-sub r">ALGOTRADE.FI · VELES FINANCE · TON</div>
+  <div class="cta-btns r">
+    <a href="https://t.me/AlgoTradeBot" target="_blank" class="btn btn-p">
+      <span data-lang="en">Write on Telegram</span>
+      <span data-lang="ru">Написать в Telegram</span>
+    </a>
+    <a href="https://veles.finance" target="_blank" class="btn btn-s">Veles Finance</a>
+    <a href="https://t.me/AlgoTradeFi" target="_blank" class="btn btn-m">
+      <span data-lang="en">Signal channel</span>
+      <span data-lang="ru">Канал сигналов</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">ALGOTRADE.FI</div>
+  <div class="f-links">
+    <a href="https://t.me/AlgoTradeBot" target="_blank">@AlgoTradeBot</a>
+    <a href="https://t.me/AlgoTradeFi" target="_blank">@AlgoTradeFi</a>
+    <a href="https://veles.finance" target="_blank">Veles Finance</a>
+    <a href="https://dexscreener.com" target="_blank">DEX Screener</a>
+    <a href="https://algotrade.fi" target="_blank">algotrade.fi</a>
+    <a href="/whitepaper.pdf" target="_blank" class="f-wp">
+      <span data-lang-inline="en">Whitepaper v1.0</span>
+      <span data-lang-inline="ru">Whitepaper v1.0</span>
+    </a>
+  </div>
+  <div class="f-copy">2026 ALGOTRADE.FI</div>
+</footer>
+
+<div class="disc">
+  <span data-lang="en">Not financial advice or an offer of securities. Cryptocurrency trading involves risk of capital loss. ALGO token is a utility token and does not represent a share in a company or right to dividends. Conduct your own research before making decisions (DYOR).</span>
+  <span data-lang="ru">Не является финансовым советом или офертой ценных бумаг. Торговля криптовалютами сопряжена с рисками потери капитала. Токен ALGO является утилити-токеном и не представляет долю в компании. DYOR.</span>
+</div>
+
+<script>
+// Language
+function setLang(l){
+  document.body.className='lang-'+l;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase()===l||(l==='ru'&&b.textContent==='RU')));
+  localStorage.setItem('at-lang',l);
+}
+const saved=localStorage.getItem('at-lang');
+if(saved)setLang(saved);
+
+// Reveal
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');obs.unobserve(x.target)}})},{threshold:0.07});
+document.querySelectorAll('.r,.r2').forEach(el=>obs.observe(el));
+
+// Dist bars
+const dObs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.querySelectorAll('.d-fill').forEach(f=>f.style.width=f.dataset.w+'%');dObs.unobserve(x.target)}})},{threshold:.25});
+const dd=document.getElementById('dist');if(dd)dObs.observe(dd);
+
+// FAQ
+function faq(el){const o=el.classList.contains('open');document.querySelectorAll('.faq-item.open').forEach(x=>x.classList.remove('open'));if(!o)el.classList.add('open')}
+
+// Nav highlight
+const secs=document.querySelectorAll('section[id]'),nls=document.querySelectorAll('.n-links a');
+window.addEventListener('scroll',()=>{let c='';secs.forEach(s=>{if(window.scrollY>=s.offsetTop-80)c=s.id});nls.forEach(a=>{a.style.color=a.getAttribute('href')==='#'+c?'var(--g)':''})},{passive:true});
+</script>
+</body>
+</html>
